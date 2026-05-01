@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Keranjang - TokoKita</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+
+<style>
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+</style>
+</head>
+
+<body class="bg-gray-50 font-[Inter]">
+
+<!-- 🔐 PROTECT -->
+<script>
+if (localStorage.getItem("login") !== "true") {
+  alert("Kamu harus login dulu!");
+  window.location.href = "login.html";
+}
+</script>
+
+<!-- ✅ NAVBAR SAMA PERSIS -->
+<nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-[0_4px_20px_rgba(79,70,229,0.02)]">
+  <div class="max-w-[1280px] mx-auto flex justify-between items-center px-8 h-20">
+
+    <div class="text-2xl font-bold tracking-tighter text-indigo-600">
+      TokoKita
+    </div>
+
+    <div class="hidden md:flex items-center gap-8 font-['Plus_Jakarta_Sans'] text-sm tracking-wide">
+      <a href="home.html" class="text-slate-600 hover:text-indigo-500">Beranda</a>
+      <a href="produk.html" class="text-slate-600 hover:text-indigo-500">Produk</a>
+      <a href="login.html" class="text-slate-600 hover:text-indigo-500">Login</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <!-- AKTIF -->
+      <a href="keranjang.html" class="p-2 text-indigo-600">
+        <span class="material-symbols-outlined">shopping_cart</span>
+      </a>
+
+      <a href="akun.html" class="p-2 text-slate-600">
+        <span class="material-symbols-outlined">person</span>
+      </a>
+    </div>
+
+  </div>
+</nav>
+
+<!-- ✅ CONTENT -->
+<main class="max-w-6xl mx-auto pt-28 px-6">
+
+<h1 class="text-3xl font-bold mb-2">Keranjang Belanja</h1>
+<p class="text-gray-500 mb-6">Cek kembali pesanan kamu sebelum checkout</p>
+
+<div class="grid lg:grid-cols-3 gap-6">
+
+<div id="cart-items" class="lg:col-span-2 space-y-4"></div>
+
+<div class="bg-white p-6 rounded-xl shadow h-fit">
+
+<h2 class="font-bold mb-4 text-lg">Ringkasan</h2>
+
+<div class="flex justify-between mb-2">
+<span>Subtotal</span>
+<span id="subtotal">Rp 0</span>
+</div>
+
+<div class="flex justify-between mb-4">
+<span>Total</span>
+<span id="total-harga" class="font-bold text-indigo-600">Rp 0</span>
+</div>
+
+<button onclick="checkout()"
+class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700">
+Checkout
+</button>
+
+<a href="produk.html"
+class="block text-center mt-3 text-sm text-gray-500">
+Lanjut Belanja
+</a>
+
+</div>
+
+</div>
+</main>
+
+<!-- SCRIPT -->
+<script>
+function getCart() {
+  return JSON.parse(localStorage.getItem("cart")) || [];
+}
+
+function saveCart(cart) {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function renderCart() {
+  const cart = getCart();
+  const container = document.getElementById("cart-items");
+  const totalEl = document.getElementById("total-harga");
+  const subtotalEl = document.getElementById("subtotal");
+
+  container.innerHTML = "";
+  let total = 0;
+
+  if (cart.length === 0) {
+    container.innerHTML = "<p class='text-center py-10'>Keranjang kosong</p>";
+    totalEl.innerText = "Rp 0";
+    subtotalEl.innerText = "Rp 0";
+    return;
+  }
+
+  cart.forEach((item, index) => {
+    total += item.price * item.qty;
+
+    container.innerHTML += `
+    <div class="bg-white p-4 rounded-xl shadow flex gap-4 items-center">
+      <img src="${item.image}" class="w-24 h-24 object-cover rounded-lg">
+
+      <div class="flex-1">
+        <h3 class="font-semibold">${item.name}</h3>
+        <p class="text-indigo-600 font-bold">Rp ${item.price.toLocaleString()}</p>
+
+        <div class="flex items-center gap-3 mt-3">
+          <button onclick="decreaseQty(${index})" class="px-2 bg-gray-200 rounded">-</button>
+          <span>${item.qty}</span>
+          <button onclick="increaseQty(${index})" class="px-2 bg-gray-200 rounded">+</button>
+        </div>
+      </div>
+
+      <button onclick="removeItem(${index})" class="text-red-500">
+        Hapus
+      </button>
+    </div>`;
+  });
+
+  totalEl.innerText = "Rp " + total.toLocaleString();
+  subtotalEl.innerText = "Rp " + total.toLocaleString();
+}
+
+function increaseQty(i){ let c=getCart(); c[i].qty++; saveCart(c); renderCart();}
+function decreaseQty(i){ let c=getCart(); c[i].qty>1?c[i].qty--:c.splice(i,1); saveCart(c); renderCart();}
+function removeItem(i){ let c=getCart(); c.splice(i,1); saveCart(c); renderCart();}
+
+function checkout(){
+  let cart=getCart();
+  if(cart.length===0){ alert("Keranjang kosong!"); return; }
+  window.location.href="checkout.html";
+}
+
+document.addEventListener("DOMContentLoaded", renderCart);
+</script>
+
+</body>
+</html>

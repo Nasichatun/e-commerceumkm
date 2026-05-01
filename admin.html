@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin | TokoKita</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+
+<style>
+body { font-family: 'Inter', sans-serif; }
+</style>
+</head>
+
+<body class="bg-[#fcf8ff] text-[#1b1b24]">
+
+<!-- 🔐 PROTECT ADMIN -->
+<script>
+if (localStorage.getItem("login") !== "true" || localStorage.getItem("role") !== "admin") {
+  alert("Akses ditolak!");
+  window.location.href = "index.html";
+}
+</script>
+
+<!-- NAVBAR -->
+<nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur border-b shadow-sm">
+<div class="max-w-[1280px] mx-auto flex justify-between items-center px-8 h-20">
+
+<div class="text-2xl font-bold text-indigo-600">TokoKita Admin</div>
+
+<div class="hidden md:flex gap-8 text-sm font-semibold">
+<button onclick="showPage('dashboard', this)" class="tab text-indigo-600 border-b-2 border-indigo-600 pb-1">Dashboard</button>
+<button onclick="showPage('products', this)" class="tab text-slate-600">Products</button>
+<button onclick="showPage('orders', this)" class="tab text-slate-600">Orders</button>
+</div>
+
+<button onclick="logout()" 
+  style="position:relative; z-index:9999;"
+  class="text-red-500 text-sm hover:underline">
+  Logout
+</button>
+
+</div>
+</nav>
+
+<!-- MAIN -->
+<main class="pt-24 max-w-[1280px] mx-auto px-8">
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+
+<h1 class="text-2xl font-bold mb-6">Dashboard</h1>
+
+<div class="grid md:grid-cols-4 gap-6 mb-10">
+
+<div class="bg-white p-6 rounded-xl shadow">
+<p>Total Produk</p>
+<h2 id="totalProduk" class="text-xl font-bold">0</h2>
+</div>
+
+<div class="bg-white p-6 rounded-xl shadow">
+<p>Total Orders</p>
+<h2 id="totalOrders" class="text-xl font-bold">0</h2>
+</div>
+
+<div class="bg-white p-6 rounded-xl shadow">
+<p>Order Masuk</p>
+<h2 id="orderMasuk" class="text-xl font-bold">0</h2>
+</div>
+
+<div class="bg-white p-6 rounded-xl shadow">
+<p>Pendapatan</p>
+<h2 id="pendapatan" class="text-xl font-bold">Rp 0</h2>
+</div>
+
+</div>
+
+<h2 class="font-bold mb-3">Recent Orders</h2>
+<table class="w-full bg-white rounded-xl shadow overflow-hidden">
+<thead class="bg-slate-100">
+<tr>
+<th class="p-3 text-left">Customer</th>
+<th class="p-3 text-left">Produk</th>
+<th class="p-3 text-left">Total</th>
+<th class="p-3">Status</th>
+</tr>
+</thead>
+<tbody id="recentOrders"></tbody>
+</table>
+
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="hidden">
+
+<div class="flex justify-between items-center mb-6">
+<h1 class="text-2xl font-bold">Products</h1>
+<button onclick="addProduct()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">+ Tambah</button>
+</div>
+
+<div id="productList" class="grid md:grid-cols-3 gap-6"></div>
+
+</section>
+
+<!-- ORDERS -->
+<section id="orders" class="hidden">
+
+<h1 class="text-2xl font-bold mb-6">Orders</h1>
+
+<table class="w-full bg-white rounded-xl shadow overflow-hidden">
+<thead class="bg-slate-100">
+<tr>
+<th class="p-3 text-left">Customer</th>
+<th class="p-3 text-left">Produk</th>
+<th class="p-3">Total</th>
+<th class="p-3">Status</th>
+</tr>
+</thead>
+<tbody id="orderTable"></tbody>
+</table>
+
+</section>
+
+</main>
+
+<!-- SCRIPT -->
+<script>
+
+    // ===== AMBIL DATA =====
+    function getProducts(){
+      return JSON.parse(localStorage.getItem("products")) || [];
+    }
+    
+    function getOrders(){
+      return JSON.parse(localStorage.getItem("orders")) || [];
+    }
+    
+    // ===== NAVIGATION =====
+    function showPage(page, el){
+      document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(page).classList.remove("hidden");
+    
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("text-indigo-600","border-b-2","border-indigo-600");
+        tab.classList.add("text-slate-600");
+      });
+    
+      el.classList.add("text-indigo-600","border-b-2","border-indigo-600");
+    }
+    
+    // ===== PRODUCTS =====
+    function renderProducts(){
+      let products = getProducts();
+      let html = "";
+    
+      products.forEach((p,i)=>{
+        html += `
+        <div class="bg-white p-4 rounded-xl shadow">
+          <h3 class="font-bold">${p.name}</h3>
+          <p>Rp ${Number(p.price).toLocaleString()}</p>
+          <button onclick="deleteProduct(${i})" class="text-red-500 mt-2">Hapus</button>
+        </div>`;
+      });
+    
+      document.getElementById("productList").innerHTML = html;
+      document.getElementById("totalProduk").innerText = products.length;
+    }
+    
+    function addProduct(){
+      let products = getProducts();
+    
+      let name = prompt("Nama produk:");
+      let price = prompt("Harga:");
+    
+      if(name && price){
+        products.push({name, price});
+        localStorage.setItem("products", JSON.stringify(products));
+        renderProducts();
+      }
+    }
+    
+    function deleteProduct(i){
+      let products = getProducts();
+      products.splice(i,1);
+      localStorage.setItem("products", JSON.stringify(products));
+      renderProducts();
+    }
+    
+    // ===== ORDERS (INI YANG DIPERBAIKI TOTAL) =====
+    function renderOrders(){
+    
+      let orders = getOrders();
+      let table = "";
+      let recent = "";
+    
+      if(orders.length === 0){
+        table = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Belum ada pesanan</td></tr>`;
+        recent = table;
+      } else {
+    
+        orders.forEach((o,i)=>{
+          table += `
+          <tr>
+            <td class="p-3">${o.customer}</td>
+            <td class="p-3">${o.product}</td>
+            <td class="p-3">Rp ${Number(o.total).toLocaleString()}</td>
+            <td class="p-3">
+              <select onchange="updateStatus(${i}, this.value)" class="border rounded p-1">
+                <option ${o.status=="Pending"?"selected":""}>Pending</option>
+                <option ${o.status=="Diproses"?"selected":""}>Diproses</option>
+                <option ${o.status=="Selesai"?"selected":""}>Selesai</option>
+              </select>
+            </td>
+          </tr>`;
+        });
+    
+        // ambil 5 terbaru untuk dashboard
+        recent = orders.slice(-5).reverse().map((o,i)=>`
+          <tr>
+            <td class="p-3">${o.customer}</td>
+            <td class="p-3">${o.product}</td>
+            <td class="p-3">Rp ${Number(o.total).toLocaleString()}</td>
+            <td class="p-3">${o.status}</td>
+          </tr>
+        `).join("");
+      }
+    
+      document.getElementById("orderTable").innerHTML = table;
+      document.getElementById("recentOrders").innerHTML = recent;
+    
+      document.getElementById("totalOrders").innerText = orders.length;
+      document.getElementById("orderMasuk").innerText =
+        orders.filter(o => o.status === "Pending").length;
+    
+      let total = orders.reduce((sum,o)=>sum + Number(o.total),0);
+      document.getElementById("pendapatan").innerText =
+        "Rp " + total.toLocaleString();
+    }
+    
+    // ===== UPDATE STATUS =====
+    function updateStatus(i,val){
+      let orders = getOrders();
+      orders[i].status = val;
+      localStorage.setItem("orders", JSON.stringify(orders));
+      renderOrders();
+    }
+    
+    // ===== AUTO REFRESH (INI KUNCI UTAMA) =====
+    setInterval(() => {
+      renderOrders();
+    }, 1000);
+    
+    // ===== INIT =====
+    window.onload = () => {
+      renderProducts();
+      renderOrders();
+    };
+   
+function logout(){
+  localStorage.clear(); // hapus semua data login
+  window.location.href = "index.html"; // pindah ke index
+}
+</script>
+    
+</body>
+</html>

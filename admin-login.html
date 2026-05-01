@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Login Admin - TokoKita</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="flex items-center justify-center h-screen bg-gray-100">
+
+<div class="bg-white p-8 rounded-xl shadow w-80">
+  <h2 class="text-xl font-bold mb-4 text-center text-indigo-600">
+    Login Admin
+  </h2>
+
+  <input id="email" class="w-full border p-2 mb-2 rounded" placeholder="Email Admin">
+  <input id="password" type="password" class="w-full border p-2 mb-4 rounded" placeholder="Password">
+
+  <button onclick="loginAdmin()" class="w-full bg-indigo-600 text-white p-2 rounded">
+    Login
+  </button>
+
+  <p class="text-sm mt-3 text-center">
+    Kembali ke <a href="index.html" class="text-indigo-600">Beranda</a>
+  </p>
+</div>
+
+<script>
+
+function loginAdmin() {
+  let email = document.getElementById("email").value;
+  let password = document.getElementById("password").value;
+
+  // 🔥 AKUN ADMIN (FIX)
+  const adminEmail = "admin@tokokita.com";
+  const adminPassword = "admin123";
+
+  if (email === adminEmail && password === adminPassword) {
+
+    localStorage.setItem("login", "true");
+    localStorage.setItem("role", "admin");
+    localStorage.setItem("name", "Admin TokoKita");
+    localStorage.setItem("email", email);
+
+    alert("Login Admin Berhasil!");
+
+    window.location.href = "admin.html";
+
+  } else {
+    alert("Email atau password salah!");
+  }
+}
+
+</script>
+
+</body>
+</html>

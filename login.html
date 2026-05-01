@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>TokoKita Auth</title>
+
+<!-- TAILWIND + CONFIG (WAJIB SAMA) -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        primary: "#3525cd",
+        "on-background": "#1b1b24",
+        background: "#fcf8ff",
+      },
+      fontFamily: {
+        display: ["Plus Jakarta Sans"],
+        body: ["Inter"],
+      }
+    }
+  }
+}
+</script>
+
+<!-- FONT SAMA -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+
+<style>
+  .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+</style>
+
+</head>
+
+<body class="bg-background text-on-background font-body selection:bg-primary selection:text-white">
+
+<!-- ================= NAVBAR (COPY 100%) ================= -->
+<nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-[0_4px_20px_rgba(79,70,229,0.02)]">
+  <div class="max-w-[1280px] mx-auto flex justify-between items-center px-8 h-20">
+
+    <!-- LOGO -->
+    <div class="text-2xl font-bold tracking-tighter text-indigo-600">
+      TokoKita
+    </div>
+
+    <!-- MENU -->
+    <div class="hidden md:flex items-center gap-8 font-['Plus_Jakarta_Sans'] text-sm tracking-wide">
+      <a href="home.html" class="text-slate-600 hover:text-indigo-500 transition-colors">
+        Beranda
+      </a>
+      <a href="produk.html" class="text-slate-600 hover:text-indigo-500 transition-colors">
+        Produk
+      </a>
+      <a href="login.html" class="text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1">
+        Login
+      </a>
+    </div>
+
+    <!-- ICON -->
+    <div class="flex items-center gap-4">
+
+      <button class="p-2 text-slate-600 hover:opacity-80 transition-all duration-300 active:scale-95">
+        <a href="keranjang.html">
+          <span class="material-symbols-outlined">shopping_cart</span>
+        </a>
+      </button>
+
+      <button class="p-2 text-slate-600 hover:opacity-80 transition-all duration-300 active:scale-95">
+        <a href="akun.html">
+          <span class="material-symbols-outlined">person</span>
+        </a>
+      </button>
+
+    </div>
+
+  </div>
+</nav>
+
+<!-- ================= CONTENT ================= -->
+<div class="flex items-center justify-center min-h-screen pt-20">
+
+  <div class="bg-white rounded-xl shadow p-8 w-96 border border-slate-50">
+
+    <h2 class="text-xl font-semibold text-center mb-4">
+      TokoKita
+    </h2>
+
+    <!-- TAB -->
+    <div class="flex mb-4 gap-2">
+      <button onclick="showLogin()" class="w-1/2 bg-primary text-white py-1 rounded">
+        Login
+      </button>
+      <button onclick="showRegister()" class="w-1/2 bg-green-600 text-white py-1 rounded">
+        Daftar
+      </button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <input id="loginEmail" class="w-full border p-2 mb-2 rounded" placeholder="Email">
+      <input id="loginPassword" type="password" class="w-full border p-2 mb-3 rounded" placeholder="Password">
+
+      <button onclick="login()" class="w-full bg-primary text-white p-2 rounded">
+        Login
+      </button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerForm" class="hidden">
+      <input id="regName" class="w-full border p-2 mb-2 rounded" placeholder="Nama">
+      <input id="regEmail" class="w-full border p-2 mb-2 rounded" placeholder="Email">
+      <input id="regPassword" type="password" class="w-full border p-2 mb-3 rounded" placeholder="Password">
+
+      <button onclick="register()" class="w-full bg-green-600 text-white p-2 rounded">
+        Daftar
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+if(!localStorage.getItem("users")) {
+  localStorage.setItem("users", JSON.stringify([]));
+}
+
+function showLogin() {
+  loginForm.style.display = "block";
+  registerForm.style.display = "none";
+}
+
+function showRegister() {
+  loginForm.style.display = "none";
+  registerForm.style.display = "block";
+}
+
+function register() {
+  let name = regName.value.trim();
+  let email = regEmail.value.trim();
+  let password = regPassword.value.trim();
+
+  if(!name || !email || !password) {
+    alert("Isi semua data!");
+    return;
+  }
+
+  let users = JSON.parse(localStorage.getItem("users"));
+
+  if(users.find(u => u.email === email)) {
+    alert("Email sudah terdaftar!");
+    return;
+  }
+
+  users.push({ name, email, password, role:"user" });
+  localStorage.setItem("users", JSON.stringify(users));
+
+  localStorage.setItem("login", "true");
+  localStorage.setItem("role", "user");
+  localStorage.setItem("name", name);
+
+  window.location.href = "home.html";
+}
+
+function login() {
+  let email = loginEmail.value.trim();
+  let password = loginPassword.value.trim();
+
+  if(!email || !password) {
+    alert("Isi email & password!");
+    return;
+  }
+
+  if(email === "admin@tokokita.com" && password === "admin123") {
+    localStorage.setItem("login","true");
+    localStorage.setItem("role","admin");
+    localStorage.setItem("name","Admin");
+    window.location.href="home.html";
+    return;
+  }
+
+  let users = JSON.parse(localStorage.getItem("users"));
+  let user = users.find(u => u.email === email && u.password === password);
+
+  if(!user) {
+    alert("Akun tidak ditemukan!");
+    return;
+  }
+
+  localStorage.setItem("login","true");
+  localStorage.setItem("role","user");
+  localStorage.setItem("name",user.name);
+
+  window.location.href="home.html";
+}
+</script>
+
+</body>
+</html>
